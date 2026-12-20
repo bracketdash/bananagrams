@@ -1,0 +1,12 @@
+{
+  "name": "bananagrams",
+  "private": true,
+  "description": "Type your Bananagrams tiles to see a grid of words that uses every one, and watch it being built.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playset": "^1.1.0",
+    "playset-words": "^1.1.0"
+  }
+}

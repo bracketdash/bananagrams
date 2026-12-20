@@ -1,0 +1,76 @@
+/* Bananagrams Solver: only what's particular to this app.
+   The frame, fields and buttons come from Playset (playset.css). */
+
+/* The board can grow wider than the column, so it scrolls sideways if it must. */
+.boardbox {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  margin-top: var(--ps-space-4);
+  overflow-x: auto;
+  padding: var(--ps-space-1) 0;
+}
+
+.boardbox.is-solving {
+  min-height: calc(100vh - 360px);
+}
+
+#board {
+  margin: auto;
+}
+
+#board > .row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+/* Placed letters look like the real wooden tiles. */
+#board > .row > .cell {
+  align-items: center;
+  background: var(--ps-wood);
+  border: 1px solid var(--ps-wood-edge);
+  border-radius: var(--ps-radius-sm);
+  box-shadow: 0 2px 0 var(--ps-wood-edge);
+  color: var(--ps-wood-ink);
+  display: flex;
+  flex: none;
+  font-size: 22px;
+  font-weight: 700;
+  height: 40px;
+  justify-content: center;
+  text-transform: uppercase;
+  width: 40px;
+}
+
+#board > .row > .cell.empty {
+  background: transparent;
+  border: 1px dashed var(--ps-line);
+  box-shadow: none;
+}
+
+/* Letters left over in your hand. */
+#tray {
+  color: var(--ps-muted);
+  font-family: var(--ps-font-mono);
+  font-size: 22px;
+  letter-spacing: 6px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+#tray:empty,
+#message:empty {
+  display: none;
+}
+
+#message {
+  margin-top: var(--ps-space-3);
+}
+
+/* Larger screens: the board sits beside the tiles, with room to grow. */
+@media (min-width: 960px) {
+  .ps-container.ps-panes { --ps-pane-2: 640px; }
+  .boardbox { margin-top: 0; }
+  .boardbox.is-solving { min-height: calc(100vh - 200px); }
+}

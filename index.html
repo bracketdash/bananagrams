@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bananagrams Solver</title>
+    <meta name="description" content="Type your Bananagrams tiles to see a grid of words that uses every one, and watch it being built." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Bananagrams Solver</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Bananagrams</h2>
+            <p>Bananagrams is a fast word game for two or more players. Everyone builds their own little crossword from letter tiles, all at the same time, and races to use up every tile.</p>
+            <h3>The goal</h3>
+            <p>Use all of your tiles in one connected grid of words before anyone else, once the pile of spare tiles has run low.</p>
+            <h3>The rules</h3>
+            <ul>
+              <li>Every player starts with a hand of face-down tiles and flips them over at the same time.</li>
+              <li>Build a grid of words that read across and down, like a crossword. Every tile must join the grid.</li>
+              <li>Every line of two or more letters, across or down, has to be a real word.</li>
+              <li>You can pull your grid apart and rebuild it whenever you like.</li>
+              <li>When someone uses all their tiles, they call <b>Peel</b> and every player takes one more tile from the pile.</li>
+              <li>Stuck with a hard letter? Call <b>Dump</b>: put it back in the pile and take three in its place.</li>
+              <li>When there aren't enough tiles left for everyone to peel, the first player to use all their tiles calls <b>Bananas</b> and wins, as long as all their words are good.</li>
+            </ul>
+            <p>Groups often agree on words they won't allow, such as names or slang.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>Start with one long word. It gives you lots of places to hang shorter words.</li>
+              <li>Short words like QI, ZA and XU are handy for getting rid of awkward letters.</li>
+              <li>Don't be afraid to break up a word that's boxing you in. Rebuilding is often faster than forcing a fit.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane ps-pane--sticky">
+          <p class="ps-lead">Type your tiles to see a grid that uses every one.</p>
+          <label class="ps-field">
+            <span class="ps-field__label">Your tiles</span>
+            <input id="tiles" class="ps-input-puzzle" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+          </label>
+          <label class="ps-field">
+            <span class="ps-field__label">Words not allowed</span>
+            <input id="blacklist" class="ps-input-puzzle" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+            <span class="ps-hint">Separate them with commas or spaces.</span>
+          </label>
+          <button id="solve" class="ps-btn--primary ps-btn--block" type="button">Solve</button>
+        </div>
+        <div class="ps-pane">
+          <div id="output" class="output" hidden>
+            <div class="boardbox">
+              <div id="board"></div>
+            </div>
+            <div id="tray" class="tray"></div>
+            <div id="message" class="message ps-status is-quiet" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset-words@1/playset-words.js"></script>
+    <script src="bananagrams.js"></script>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
