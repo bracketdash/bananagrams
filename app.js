@@ -31,7 +31,7 @@ function allowedSteps(elapsedMs) {
   return Math.floor(PACE_SCALE * (Math.pow(2, elapsedMs / DOUBLING_MS) - 1));
 }
 
-let job = null; // { solver, result, stopped, startTime }
+let job = null; // { solver, result, stopped, startTime, edited }
 let sliceQueued = false;
 let renderQueued = false;
 
@@ -188,8 +188,12 @@ tilesInput.addEventListener("keydown", handleEnter);
 blacklistInput.addEventListener("keydown", handleEnter);
 solveButton.addEventListener("click", () => solveBoard());
 // A change to either box means the board showing no longer goes with them.
-tilesInput.addEventListener("input", () => save({ solved: false }));
-blacklistInput.addEventListener("input", () => save({ solved: false }));
+function handleEdit() {
+  if (job) job.edited = true; // a search still running is for the old boxes
+  save({ solved: false });
+}
+tilesInput.addEventListener("input", handleEdit);
+blacklistInput.addEventListener("input", handleEdit);
 
 // Escape stops a long search (unless it's closing the How to play window).
 window.addEventListener("keydown", (ev) => {
@@ -211,7 +215,7 @@ let boardMatches = false; // the board showing is the solved board for the boxes
  */
 function save({ solved } = {}) {
   if (solved !== undefined) boardMatches = solved;
-  else boardMatches = !!job && job.result === STEP_SOLVED;
+  else boardMatches = !!job && !job.edited && job.result === STEP_SOLVED;
   Playset.store.write(STORAGE_KEY, { tiles: tilesInput.value, blacklist: blacklistInput.value, solved: boardMatches }); // private mode: carry on
 }
 

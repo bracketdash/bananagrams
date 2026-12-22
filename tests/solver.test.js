@@ -109,6 +109,11 @@ section("Known hands", () => {
   eq("BANANAGRAMS is solved", solve("bananagrams").result, S.STEP_SOLVED);
   eq("one word's tiles: CAT", solve("cat").result, S.STEP_SOLVED);
   eq("QQQQ has no solution", solve("qqqq").result, S.STEP_NO_SOLUTION);
+  // Each of these needs a word that crosses two or more tiles already down.
+  for (const tight of ["gkbipedd", "aeffrjxo", "egzkyidt"]) {
+    const got = solve(tight);
+    eq(`${tight.toUpperCase()}, a tight fit, is solved`, [got.result, problems(got.board, tight)], [S.STEP_SOLVED, ""]);
+  }
   eq("nor do five vowels", solve("aeiou").result, S.STEP_NO_SOLUTION);
   eq("a single tile can't make a word", solve("a").result, S.STEP_NO_SOLUTION);
   const none = S.createSolver(DICT, "", [""]).snapshot();

@@ -11,11 +11,11 @@ If no grid can use every tile, it says so: wait for the next peel, or dump a har
 
 ## Words
 
-Words come from the `bananagrams` list (about 10,700 words), the words allowed in Bananagrams, packed into `bananagrams.js` in this folder.
+Words come from the `bananagrams` list, about 10,700 everyday words packed into `bananagrams.js` in this folder. It leaves out dictionary oddities such as QI and ZA, so if your group allows those, a hand it can't solve may still have a grid.
 
 ## How it works
 
-The word list is read into a compact letter tree. The solver lays down a word made from the tiles, then adds words that cross a letter already on the board, trying the ones that keep the board most compact first, and backs up when it gets stuck. It takes one step at a time and redraws the board between steps, starting slow so the search can be watched and speeding up as it goes; most hands are solved in well under a second.
+The word list is read into a compact letter tree. The solver lays down a word made from the tiles, then adds words that cross a letter already on the board, trying the ones that keep the board most compact first, and backs up when it gets stuck. If that finds nothing, it goes round again, this time also trying words that cross several letters at once, before it says there's no grid. It takes one step at a time and redraws the board between steps, starting slow so the search can be watched and speeding up as it goes; most hands are solved in well under a second.
 
 ## Built with
 

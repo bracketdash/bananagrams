@@ -15,7 +15,10 @@
  *     can be made from the tray plus one tile already in that row/column,
  *     placed at the first spot in that row/column where they fit;
  *   - candidates are tried in order of how compact they keep the board;
- *   - when a branch runs out of candidates, the solver backs up a level.
+ *   - when a branch runs out of candidates, the solver backs up a level;
+ *   - if all of that finds nothing, a second, wider pass runs before giving up:
+ *     words may cross any number of tiles in their row/column and go in any
+ *     spot there, which a few tightly packed boards need.
  *
  * The search advances one move per call to step(), so the UI can show it as
  * it goes.
@@ -156,6 +159,7 @@ function createSolver(dict, letters, blacklist, options) {
   let wBufTop = 0;
   const path = new Uint8Array(64);
   let jokerMask = 0;
+  let wide = false; // the second pass: any number of board letters, any spot in the line
 
   function growWords() {
     const size = wNode.length * 2;
@@ -170,7 +174,7 @@ function createSolver(dict, letters, blacklist, options) {
       let j = joker;
       const fromTray = tray[L] > 0;
       if (fromTray) tray[L]--;
-      else if (joker < 0 && (jokerMask >>> L) & 1) j = L;
+      else if ((joker < 0 || wide) && (jokerMask >>> L) & 1) j = joker < 0 ? L : joker;
       else continue;
       path[d] = L;
       if (ok[ch]) {
@@ -331,7 +335,7 @@ function createSolver(dict, letters, blacklist, options) {
           score -= startRel + len < alongSize ? 3 : 1;
         }
         addCandidate(node, (base + s * stride) | (vertical ? 1 << 30 : 0), score);
-        break;
+        if (!wide) break;
       }
     }
   }
@@ -470,24 +474,32 @@ function createSolver(dict, letters, blacklist, options) {
     if (n > 0) pushFrame(n);
   }
 
+  // Nothing left to try: start again with the wider pass, or give up after it.
+  function startOver() {
+    if (wide || steps === 1) {
+      done = STEP_NO_SOLUTION; // (both passes are done, or there was no word to start from)
+      return done;
+    }
+    wide = true;
+    hashKeys.fill(0);
+    hashSize = 0;
+    poolTop = 0;
+    pushFrame(generateRootMoves());
+    return STEP_CONTINUE;
+  }
+
   // Advances the search by one move. Returns STEP_CONTINUE, STEP_SOLVED or
   // STEP_NO_SOLUTION.
   function step() {
     if (done) return done;
     steps++;
-    if (top < 0) {
-      done = STEP_NO_SOLUTION;
-      return done;
-    }
+    if (top < 0) return startOver();
     const f = top;
     if (fCursor[f] >= fEnd[f]) {
       // Branch exhausted: back up.
       poolTop = fStart[f];
       top--;
-      if (top < 0) {
-        done = STEP_NO_SOLUTION;
-        return done;
-      }
+      if (top < 0) return startOver();
       revert(top + 1);
       return STEP_CONTINUE;
     }
