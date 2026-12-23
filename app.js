@@ -105,8 +105,8 @@ function markFresh(fresh) {
 function solvedText({ kept, fresh }, added) {
   if (!job.built) return MESSAGES[STEP_SOLVED];
   if (!kept) return "Solved, but it took a new grid.";
-  if (!fresh.length) return "Solved! Your grid already uses every tile.";
-  const moved = fresh.length - added;
+  const moved = fresh.length - added; // tiles that have to come off
+  if (!fresh.length) return moved > 0 ? `Solved! Just lift off ${moved === 1 ? "one tile" : `${moved} tiles`}.` : "Solved! Your grid already uses every tile.";
   return moved > 0 ? `Solved! Lift off ${moved === 1 ? "one tile" : `${moved} tiles`}, then add the outlined ones.` : "Solved! Your grid stays put: just add the outlined tiles.";
 }
 
