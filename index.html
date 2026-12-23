@@ -6,6 +6,7 @@
     <title>Bananagrams Solver</title>
     <meta name="description" content="Type your Bananagrams tiles to see a grid of words that uses every one, and watch it being built." />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
     <link rel="stylesheet" href="styles.css" />
     <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
     <meta name="theme-color" content="#28343f" />
@@ -13,6 +14,9 @@
   <body>
     <main class="ps-app">
       <header class="ps-header">
+        <a class="ps-home egg" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings" title="All Hatchlings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.8c4.4 0 7.8 6.3 7.8 11.6a7.8 7.8 0 0 1-15.6 0C4.2 8.1 7.6 1.8 12 1.8z" /><path d="M4.4 11.8l3.4 2.7 2.7-3.3 3 3.3 2.7-3.3 3.4 2.6" /></svg>
+        </a>
         <h1>Bananagrams Solver</h1>
         <div class="ps-header__tools">
           <ps-help>
@@ -64,6 +68,24 @@
             <div id="message" class="message ps-status is-quiet" aria-live="polite"></div>
           </div>
         </div>
+      </div>
+      <div class="ps-container app-foot">
+        <section class="built-with" aria-labelledby="built-with">
+          <h2 id="built-with">Built with</h2>
+          <div class="plugs">
+            <a class="plug" href="https://bracketdash.github.io/playset/">
+              <img src="https://bracketdash.github.io/hatchlings/images/playset.svg" alt="" width="56" height="56" loading="lazy" />
+              <span><b>Playset</b> The UI kit this solver wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
+            </a>
+            <a class="plug" href="https://bracketdash.github.io/anna-gram/">
+              <img src="https://bracketdash.github.io/hatchlings/images/anna-gram.svg" alt="" width="56" height="56" loading="lazy" />
+              <span><b>AnnaGram</b> The word library behind this solver: word lists packed small, and fast ways to search them.</span>
+            </a>
+          </div>
+        </section>
+        <footer class="ps-footer">
+          <p>This is open source. <a href="https://github.com/bracketdash/bananagrams">See it on GitHub</a></p>
+        </footer>
       </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
