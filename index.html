@@ -52,6 +52,7 @@
           <label class="ps-field">
             <span class="ps-field__label">Your tiles</span>
             <input id="tiles" class="ps-input-puzzle" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+            <span class="ps-hint">After a peel, add the new tile and tap Solve: your grid stays put if it can.</span>
           </label>
           <label class="ps-field">
             <span class="ps-field__label">Words not allowed</span>
@@ -67,6 +68,7 @@
             </div>
             <div id="tray" class="tray"></div>
             <div id="message" class="message ps-status is-quiet" aria-live="polite"></div>
+            <button id="new-grid" class="ps-btn--link" type="button" hidden>Make a new grid instead</button>
           </div>
         </div>
       </div>
@@ -94,6 +96,7 @@
     <script src="https://cdn.jsdelivr.net/npm/anna-gram@1/anna-gram.js"></script>
     <script src="bananagrams.js"></script>
     <script src="solver.js"></script>
+    <script src="peel.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

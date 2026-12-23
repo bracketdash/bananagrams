@@ -20,6 +20,9 @@
  *     words may cross any number of tiles in their row/column and go in any
  *     spot there, which a few tightly packed boards need.
  *
+ * With options.board (a snapshot), the search starts from that board instead of
+ * an empty one and only ever adds to it: peel.js uses that to keep your grid.
+ *
  * The search advances one move per call to step(), so the UI can show it as
  * it goes.
  */
@@ -469,14 +472,35 @@ function createSolver(dict, letters, blacklist, options) {
   let done = false;
   let steps = 0;
 
-  if (tileCount > 0) {
+  // The board to build on, if there is one, set down around the middle of the grid.
+  const seed = (options && options.board) || null;
+  const seedR = seed ? C - (seed.rows >> 1) : C;
+  const seedC = seed ? C - (seed.cols >> 1) : C;
+  if (seed) {
+    minR = minC = W;
+    maxR = maxC = -1;
+    seed.cells.forEach((cell, i) => {
+      if (cell === " ") return;
+      const r = seedR + Math.floor(i / seed.cols), c = seedC + (i % seed.cols), L = cell.charCodeAt(0) - 97;
+      grid[r * W + c] = L + 1;
+      tray[L]--;
+      boardLetters[L]++;
+      trayTotal--;
+      minR = Math.min(minR, r);
+      maxR = Math.max(maxR, r);
+      minC = Math.min(minC, c);
+      maxC = Math.max(maxC, c);
+    });
+    if (trayTotal === 0) done = STEP_SOLVED;
+    else pushFrame(generateMoves());
+  } else if (tileCount > 0) {
     const n = generateRootMoves();
     if (n > 0) pushFrame(n);
   }
 
   // Nothing left to try: start again with the wider pass, or give up after it.
   function startOver() {
-    if (wide || steps === 1) {
+    if (wide || (steps === 1 && !seed)) {
       done = STEP_NO_SOLUTION; // (both passes are done, or there was no word to start from)
       return done;
     }
@@ -484,7 +508,7 @@ function createSolver(dict, letters, blacklist, options) {
     hashKeys.fill(0);
     hashSize = 0;
     poolTop = 0;
-    pushFrame(generateRootMoves());
+    pushFrame(seed ? generateMoves() : generateRootMoves());
     return STEP_CONTINUE;
   }
 
@@ -550,7 +574,8 @@ function createSolver(dict, letters, blacklist, options) {
       if (skip[L] > 0) skip[L]--;
       else trayStr += letters[i];
     }
-    return { rows, cols, cells, tray: trayStr };
+    // `top` and `left` say where its corner is, counting from the corner of the board it was built on.
+    return { rows, cols, cells, tray: trayStr, top: minR - seedR, left: minC - seedC };
   }
 
   return {

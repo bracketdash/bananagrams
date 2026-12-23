@@ -49,6 +49,15 @@
   box-shadow: none;
 }
 
+/* New to your grid since last time. */
+#board > .row > .cell.fresh {
+  outline: 3px solid var(--ps-accent);
+  outline-offset: -1px;
+}
+
+#output { text-align: center; }
+#new-grid { margin-top: var(--ps-space-2); }
+
 /* Letters left over in your hand. */
 #tray {
   color: var(--ps-muted);
