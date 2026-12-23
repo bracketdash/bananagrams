@@ -4,7 +4,7 @@
  * Bananagrams solver engine (no DOM access).
  *
  * The dictionary is the shared word list read into typed arrays (a "first
- * child / next sibling" trie) by Playset.words.compileTrie(packed, { parents: true }),
+ * child / next sibling" trie) by AnnaGram.compileTrie(packed, { parents: true }),
  * so no intermediate JSON and no per-node JS objects are created.
  *
  * The search is the same depth-first, backtracking tree search as before:

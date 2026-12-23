@@ -9,7 +9,7 @@ const messageBox = document.getElementById("message");
 const output = document.getElementById("output");
 const STORAGE_KEY = "bananagrams";
 
-const dictionary = Playset.words.compileTrie(Playset.words.packed("bananagrams"), { parents: true });
+const dictionary = AnnaGram.compileTrie(AnnaGram.packed("bananagrams"), { parents: true });
 
 const MESSAGES = {
   [STEP_SOLVED]: "Solved!",
