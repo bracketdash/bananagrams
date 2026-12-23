@@ -7,6 +7,6 @@
   },
   "devDependencies": {
     "playset": "^1.1.2",
-    "playset-words": "^1.1.2"
+    "anna-gram": "^1.0.0"
   }
 }

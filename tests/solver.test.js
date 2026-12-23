@@ -1,7 +1,7 @@
 // Bananagrams: every board the solver finishes must follow the rules, and
 // "no possible solution" must be right. Run from the app's folder:
 // npm test, or node tests/solver.test.js
-const W = require("playset-words");
+const W = require("anna-gram");
 require("../bananagrams.js"); // the list ships in this folder
 const R = require("playset/utils").random;
 const S = require("../solver.js");
