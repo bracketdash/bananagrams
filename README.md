@@ -11,7 +11,7 @@ If no grid can use every tile, it says so: wait for the next peel, or dump a har
 
 ## Words
 
-Words come from the `bananagrams` list, about 10,700 everyday words packed into `bananagrams.js` in this folder. It leaves out dictionary oddities such as QI and ZA, so if your group allows those, a hand it can't solve may still have a grid.
+Words come from the `bananagrams` list, about 10,700 everyday words packed into `bananagrams.js` in this folder. It leaves out rude words, and dictionary oddities such as QI and ZA, so if your group allows those, a hand it can't solve may still have a grid.
 
 ## How it works
 
