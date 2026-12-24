@@ -6,9 +6,6 @@
 .main-row { flex-wrap: nowrap; }
 .main-row > button { white-space: nowrap; }
 #solve { flex: 1 1 auto; max-width: 220px; }
-#autoplay { align-items: center; display: inline-flex; gap: 6px; }
-#autoplay svg { fill: currentColor; height: 16px; width: 16px; }
-#autoplay[aria-pressed="false"] .stop, #autoplay[aria-pressed="true"] .go { display: none; }
 @media (max-width: 374px) {
   .main-row { gap: 6px; }
   .main-row > button { font-size: var(--ps-text-sm); padding-inline: 10px; }

@@ -467,6 +467,7 @@ function render() {
   messageBox.setAttribute("aria-live", auto ? "off" : "polite"); // too fast to read out
   if (messageBox.textContent !== text) messageBox.textContent = text;
   autoButton.setAttribute("aria-pressed", auto);
+  autoButton.querySelector(".ps-autoplay__icon").innerHTML = auto ? Playset.icons.pause : Playset.icons.play;
   drawSwitch.checked = drawing;
   trayBox.classList.toggle("is-kept", drawing); // room for the next tile, so the board stays where it is
   $("count").textContent = !hand ? "The game starts with 21 for each player, or fewer with five or more."

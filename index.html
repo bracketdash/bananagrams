@@ -6,9 +6,9 @@
     <title>Bananagrams Solver</title>
     <meta name="description" content="Type your Bananagrams tiles to see a grid of words that uses every one, and watch it being built." />
     <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@^1.4/playset.css" />
     <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
-    <link rel="stylesheet" href="styles.css?v=9b8bd185" />
+    <link rel="stylesheet" href="styles.css?v=bcb7769c" />
     <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
     <meta name="theme-color" content="#28343f" />
   </head>
@@ -58,7 +58,7 @@
           </label>
           <div class="ps-row main-row">
             <button id="solve" class="ps-btn--primary" type="button">Solve</button>
-            <button id="autoplay" type="button" aria-pressed="false" title="Solve by itself, each time the tiles change"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4.5v15l12-7.5z" /><path class="stop" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>Auto</button>
+            <button id="autoplay" class="ps-autoplay" type="button" aria-pressed="false" title="Solve by itself, each time the tiles change"><span class="ps-autoplay__icon"></span>Auto</button>
             <button id="deal" type="button">Deal a hand</button>
           </div>
           <div class="option">
@@ -110,13 +110,13 @@
         </footer>
       </div>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.4/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.4/plugins/utils/playset-utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/anna-gram@1/anna-gram.js"></script>
     <script src="https://bracketdash.github.io/hatchlings/speed.js"></script>
     <script src="bananagrams.js?v=2b741ea0"></script>
     <script src="solver.js?v=345af40d"></script>
     <script src="peel.js?v=3ae724da"></script>
-    <script src="app.js?v=d2b3feb3"></script>
+    <script src="app.js?v=82ef5862"></script>
   </body>
 </html>
