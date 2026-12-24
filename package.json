@@ -3,7 +3,8 @@
   "private": true,
   "description": "Type your Bananagrams tiles to see a grid of words that uses every one, and watch it being built.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
   },
   "devDependencies": {
     "playset": "^1.1.2",
