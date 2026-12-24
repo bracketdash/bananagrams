@@ -51,7 +51,7 @@
 #board {
   --rows: 0;
   --cols: 0;
-  --cell: min(44px, 100cqw / max(var(--cols), 1), max(15px, (100svh - 170px) / max(var(--rows), 1)));
+  --cell: min(44px, 100cqw / max(var(--cols), 1), max(15px, (100svh / var(--ps-zoom, 1) - 190px) / max(var(--rows), 1)));
   height: calc(var(--cell) * var(--rows));
   margin: 0 auto;
   position: relative;
