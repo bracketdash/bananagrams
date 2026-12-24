@@ -7,7 +7,9 @@
  * the last thing you want, so this tries, in turn:
  *   1. the grid as it is, with the new tiles added on;
  *   2. the grid with one word lifted off, then two, the fewest tiles first;
- *   3. a new grid from scratch.
+ *   3. the grid with one corner of it taken apart, bigger and bigger ones;
+ *   4. a new grid from scratch.
+ * Each try starts with the hardest of the loose letters, while there's still room for it.
  * It looks like one solver to the page: step(), steps and snapshot(), as in solver.js.
  */
 
@@ -16,6 +18,9 @@ if (typeof module !== "undefined") Object.assign(globalThis, require("./solver.j
 const TRY_STEPS = 400; // for each way of lifting words off
 const KEEP_STEPS = 4000; // for the grid as it is
 const MOST_TRIES = 150;
+const CORNER_TRIES = 1500; // for taking a corner apart
+const CORNER_FROM = 30; // tiles: a smaller hand is better off with a new grid
+const HARDEST = "qzxjvkwyfbghmpucldrsnotaie"; // letters, the hardest to place first
 
 /** The words on a board, across and down: [{ word, cells }], cells as places in board.cells. */
 function boardWords({ rows, cols, cells }) {
@@ -52,27 +57,90 @@ function goodBoard(board, isWord) {
   return tiles.length > 1 && seen.size === tiles.length;
 }
 
-/** The boards to build on, the most like yours first. Each keeps the size of `board`, so places match up. */
-function boardsToKeep(board, letters, isWord) {
+/**
+ * The boards to build on, the most like yours first, each worked out only when it's asked for: a big grid
+ * has thousands. Each keeps the size of `board`, so places match up.
+ */
+function* boardsToKeep(board, letters, isWord) {
   const have = {};
   for (const c of letters) have[c] = (have[c] || 0) + 1;
-  const total = board.cells.filter((c) => c !== " ").length;
   const words = boardWords(board);
-  const found = new Map();
-  const consider = (lifted) => {
+  const over = board.cells.map(() => 0); // how many words each tile is in
+  words.forEach((w) => w.cells.forEach((i) => over[i]++));
+  const frees = words.map((w) => w.cells.filter((i) => over[i] === 1).length);
+  const ways = [{ lifted: [], n: 0 }];
+  words.forEach((w, i) => {
+    ways.push({ lifted: [w], n: frees[i] });
+    for (let k = i + 1; k < words.length; k++) {
+      const shared = w.cells.some((c) => words[k].cells.includes(c)) ? 1 : 0;
+      ways.push({ lifted: [w, words[k]], n: frees[i] + frees[k] + shared });
+    }
+  });
+  ways.sort((a, b) => a.n - b.n);
+  const seen = new Set();
+  for (const { lifted } of ways) {
     const stay = new Set(words.filter((w) => !lifted.includes(w)).flatMap((w) => w.cells));
     const cells = board.cells.map((c, i) => (stay.has(i) ? c : " "));
     const key = cells.join("");
-    if (found.has(key)) return;
+    if (seen.has(key)) continue;
+    seen.add(key);
     const left = { ...have };
-    if (cells.some((c) => c !== " " && !(left[c]-- > 0))) return; // a tile you no longer have
+    if (cells.some((c) => c !== " " && !(left[c]-- > 0))) continue; // a tile you no longer have
     const kept = { ...board, cells };
-    if (goodBoard(kept, isWord)) found.set(key, { board: kept, lifted: total - stay.size });
-  };
-  consider([]);
-  words.forEach((w) => consider([w]));
-  words.forEach((w, i) => words.slice(i + 1).forEach((v) => consider([w, v])));
-  return [...found.values()].sort((a, b) => a.lifted - b.lifted).slice(0, MOST_TRIES).map((k) => k.board);
+    if (!goodBoard(kept, isWord)) continue;
+    yield kept;
+    if (seen.size > MOST_TRIES * 4) return;
+  }
+}
+
+/** The hardest of some letters to find a place for. */
+const hardest = (letters) => [...HARDEST].find((c) => letters.includes(c)) || "";
+
+/** The letters you have that aren't on the board. */
+function looseLetters(board, letters) {
+  const loose = [...letters];
+  for (const c of board.cells) {
+    const i = c === " " ? -1 : loose.indexOf(c);
+    if (i >= 0) loose.splice(i, 1);
+  }
+  return loose.join("");
+}
+
+/** The biggest piece of a board that's all joined up, with the rest taken off. */
+function biggestPiece({ rows, cols, cells }) {
+  const seen = new Uint8Array(cells.length);
+  let best = [];
+  cells.forEach((cell, start) => {
+    if (cell === " " || seen[start]) return;
+    const piece = [start];
+    seen[start] = 1;
+    for (let k = 0; k < piece.length; k++) {
+      const i = piece[k], c = i % cols;
+      for (const j of [c ? i - 1 : -1, c < cols - 1 ? i + 1 : -1, i - cols, i + cols]) {
+        if (j >= 0 && j < cells.length && cells[j] !== " " && !seen[j]) { seen[j] = 1; piece.push(j); }
+      }
+    }
+    if (piece.length > best.length) best = piece;
+  });
+  const stay = new Set(best);
+  return { rows, cols, cells: cells.map((c, i) => (stay.has(i) ? c : " ")) };
+}
+
+/**
+ * One corner of the board taken apart: the words nearest some tile, more of them as `n` grows. Null if
+ * what's left isn't a board to build on. The same `n` always gives the same corner.
+ */
+function cornerOff(board, words, isWord, n, want) {
+  // A Q goes nowhere without a U, so take apart somewhere that has one.
+  const tiles = board.cells.flatMap((c, i) => (c === " " || (want === "q" && c !== "u") ? [] : [i]));
+  if (!tiles.length) return null;
+  const mixed = Math.imul(n + 1, 0x9e3779b1) >>> 0;
+  const at = tiles[mixed % tiles.length], r = Math.floor(at / board.cols), c = at % board.cols;
+  const far = ({ cells }) => Math.min(...cells.map((i) => Math.abs(Math.floor(i / board.cols) - r) + Math.abs((i % board.cols) - c)));
+  const lift = 3 + ((mixed >>> 12) % 4) + Math.floor(n / 150);
+  const stay = new Set(words.map((w) => ({ w, d: far(w) })).sort((a, b) => a.d - b.d).slice(lift).flatMap(({ w }) => w.cells));
+  const left = biggestPiece({ ...board, cells: board.cells.map((x, i) => (stay.has(i) ? x : " ")) });
+  return goodBoard(left, isWord) ? left : null;
 }
 
 /**
@@ -83,14 +151,23 @@ function boardsToKeep(board, letters, isWord) {
 function createPeelSolver(dict, letters, blacklist, board) {
   const banned = new Set(blacklist);
   const isWord = (w) => { const node = dict.find(w); return node > 0 && !!dict.end[node] && !banned.has(w); };
-  const seeds = board ? boardsToKeep(board, letters, isWord) : [];
-  let at = -1, solver, limit, before = 0;
+  const seeds = board ? boardsToKeep(board, letters, isWord) : null;
+  // Corners come off the first board that can stay, which is yours unless a tile or a word has gone.
+  let base = null, baseWords, want;
+  let at = -1, corners = 0, keeping = false, solver, limit, before = 0;
 
   function next() {
     if (solver) before += solver.steps;
     at++;
-    const seed = seeds[at];
-    solver = createSolver(dict, letters, blacklist, seed ? { board: seed } : undefined);
+    let seed = seeds && at < MOST_TRIES ? seeds.next().value : null;
+    if (seed && !at && letters.length >= CORNER_FROM) {
+      base = seed;
+      baseWords = boardWords(base);
+      want = hardest(looseLetters(base, letters));
+    }
+    while (!seed && base && corners < CORNER_TRIES) seed = cornerOff(base, baseWords, isWord, corners++, want);
+    keeping = !!seed;
+    solver = createSolver(dict, letters, blacklist, seed ? { board: seed, first: hardest(looseLetters(seed, letters)) } : undefined);
     limit = !seed ? Infinity : at ? TRY_STEPS : KEEP_STEPS;
   }
   next();
@@ -98,13 +175,13 @@ function createPeelSolver(dict, letters, blacklist, board) {
   return {
     step() {
       const result = solver.step();
-      if (at >= seeds.length) return result;
+      if (!keeping) return result;
       if (result === STEP_SOLVED) return result;
       if (result === STEP_NO_SOLUTION || solver.steps >= limit) next();
       return STEP_CONTINUE;
     },
     snapshot() {
-      const snap = solver.snapshot(), kept = at < seeds.length;
+      const snap = solver.snapshot(), kept = keeping;
       // Where the snapshot's corner is on the old board.
       const fresh = !kept ? [] : snap.cells.flatMap((c, i) => {
         const r = Math.floor(i / snap.cols) + snap.top, col = (i % snap.cols) + snap.left;
@@ -113,10 +190,14 @@ function createPeelSolver(dict, letters, blacklist, board) {
       });
       return { ...snap, kept, fresh };
     },
+    /** Is it still trying to keep your grid? */
+    get keeping() {
+      return keeping;
+    },
     get steps() {
       return before + solver.steps;
     },
   };
 }
 
-if (typeof module !== "undefined") module.exports = { createPeelSolver, boardWords, goodBoard, boardsToKeep };
+if (typeof module !== "undefined") module.exports = { createPeelSolver, hardest, looseLetters, boardWords, goodBoard, boardsToKeep };

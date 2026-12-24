@@ -23,6 +23,8 @@
  * With options.board (a snapshot), the search starts from that board instead of
  * an empty one and only ever adds to it: peel.js uses that to keep your grid.
  *
+ * options.first (a letter) has it start with a word that uses that letter.
+ *
  * The search advances one move per call to step(), so the UI can show it as
  * it goes.
  */
@@ -492,10 +494,27 @@ function createSolver(dict, letters, blacklist, options) {
       maxC = Math.max(maxC, c);
     });
     if (trayTotal === 0) done = STEP_SOLVED;
-    else pushFrame(generateMoves());
+    else pushFrame(startMoves());
   } else if (tileCount > 0) {
     const n = generateRootMoves();
     if (n > 0) pushFrame(n);
+  }
+
+  // The first moves on a board to build on: with options.first (a letter), only the ones that use it. A Q
+  // left until last has nowhere to go.
+  function startMoves() {
+    const count = generateMoves();
+    if (!options.first) return count;
+    const bit = 1 << (options.first.charCodeAt(0) - 97);
+    let n = 0;
+    for (let i = 0; i < count; i++) {
+      const node = pool[poolTop + i * 2];
+      if ((mask[node] & bit) === 0) continue;
+      pool[poolTop + n * 2] = node;
+      pool[poolTop + n * 2 + 1] = pool[poolTop + i * 2 + 1];
+      n++;
+    }
+    return n;
   }
 
   // Nothing left to try: start again with the wider pass, or give up after it.
@@ -508,7 +527,7 @@ function createSolver(dict, letters, blacklist, options) {
     hashKeys.fill(0);
     hashSize = 0;
     poolTop = 0;
-    pushFrame(seed ? generateMoves() : generateRootMoves());
+    pushFrame(seed ? startMoves() : generateRootMoves());
     return STEP_CONTINUE;
   }
 

@@ -61,6 +61,37 @@ section("Whole hands, a peel at a time", () => {
   console.log(`  ${peels} peels: ${still} stayed put, ${few} moved some tiles, ${rebuilt} started over; ${most} steps at most`);
 });
 
+section("The whole bag, all 144 tiles", () => {
+  // As the page plays it: a peel after each grid, and a dump when the tiles won't fit.
+  const rand = R.seeded("whole bag"), bad = [];
+  let bag = R.shuffle([...BAG], rand), hand = bag.splice(0, 21).join(""), board = null, dumps = 0;
+  for (;;) {
+    const got = solve(hand, board, [""], bag.length < 3 ? 1e6 : 60000);
+    if (got.solved) {
+      const wrong = problems(got.board, hand);
+      if (wrong) bad.push(wrong);
+      board = got.board;
+      if (!bag.length) break;
+      hand += bag.pop();
+    } else {
+      if (bag.length < 3) break;
+      const out = P.hardest(board ? P.looseLetters(board, hand) : hand);
+      hand = hand.replace(out, "") + bag.splice(-3).join("");
+      bag = R.shuffle([...bag, out], rand);
+      dumps++;
+    }
+  }
+  eq("every grid on the way follows the rules", bad, []);
+  eq("and it ends with every tile in one grid", [hand.length, bag.length, count(board)], [144, 0, 144]);
+  console.log(`  ${dumps} dumps`);
+});
+
+section("Loose letters", () => {
+  const board = { rows: 1, cols: 3, cells: ["c", "a", "t"] };
+  eq("the ones not on the board", P.looseLetters(board, "tacqat"), "qat");
+  eq("and the hardest of them", [P.hardest("qat"), P.hardest("eats"), P.hardest("")], ["q", "s", ""]);
+});
+
 section("Dumps, and other changes", () => {
   const first = solve("thesewordsarefun", null);
   check("a new hand has nothing to keep", first.solved && !first.board.kept && !first.board.fresh.length);

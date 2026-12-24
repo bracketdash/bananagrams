@@ -8,7 +8,7 @@
     <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
     <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
-    <link rel="stylesheet" href="styles.css?v=6e451634" />
+    <link rel="stylesheet" href="styles.css?v=38ea1d3d" />
     <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
     <meta name="theme-color" content="#28343f" />
   </head>
@@ -21,6 +21,9 @@
         <h1>Bananagrams Solver</h1>
         <div class="ps-header__tools">
           <ps-help>
+            <h2>Using this page</h2>
+            <p>Type your tiles and tap <b>Solve</b>. After a peel, add the new tile and solve again: your grid stays put if it can. Tap any word on the grid to see more about it, or to stop using it.</p>
+            <p>Or just watch: tap <b>Deal a hand</b>, then <b>Auto</b>. <b>Auto</b> solves by itself each time the tiles change, and <b>Draw new tiles for me</b> draws the next one after each solve, until all 144 are in one grid.</p>
             <h2>How to play Bananagrams</h2>
             <p>Bananagrams is a fast word game for two or more players. Everyone builds their own little crossword from letter tiles, all at the same time, and races to use up every tile.</p>
             <h3>The goal</h3>
@@ -48,31 +51,47 @@
       </header>
       <div class="ps-container ps-panes">
         <div class="ps-pane ps-pane--sticky">
-          <p class="ps-lead">Type your tiles to see a grid that uses every one.</p>
           <label class="ps-field">
             <span class="ps-field__label">Your tiles</span>
             <input id="tiles" class="ps-input-puzzle" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" />
-            <span class="ps-hint">After a peel, add the new tile and tap Solve: your grid stays put if it can.</span>
+            <span id="count" class="ps-hint"></span>
           </label>
-          <label class="ps-field">
-            <span class="ps-field__label">Words not allowed</span>
-            <input id="blacklist" class="ps-input-puzzle" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" />
-            <span class="ps-hint">Separate them with commas or spaces.</span>
-          </label>
-          <button id="solve" class="ps-btn--primary ps-btn--block" type="button">Solve</button>
-        </div>
-        <div class="ps-pane">
-          <div id="output" class="output" hidden>
-            <div class="boardbox">
-              <div id="board"></div>
-            </div>
-            <div id="tray" class="tray"></div>
-            <div id="message" class="message ps-status is-quiet" aria-live="polite"></div>
-            <button id="new-grid" class="ps-btn--link" type="button" hidden>Make a new grid instead</button>
+          <div class="ps-row main-row">
+            <button id="solve" class="ps-btn--primary" type="button">Solve</button>
+            <button id="autoplay" type="button" aria-pressed="false" title="Solve by itself, each time the tiles change"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4.5v15l12-7.5z" /><path class="stop" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>Auto</button>
+            <button id="deal" type="button">Deal a hand</button>
           </div>
+          <div class="option">
+            <label>Draw new tiles for me <span class="ps-switch"><input type="checkbox" id="draw" /></span></label>
+          </div>
+        </div>
+        <div class="ps-pane output">
+          <div id="message" class="message ps-status is-quiet" aria-live="polite"></div>
+          <div id="tray" class="tray"></div>
+          <div class="boardbox">
+            <div id="board" role="group" aria-label="Your grid"></div>
+          </div>
+          <p id="tip" class="ps-hint" hidden>Tap a word to see more about it, or to stop using it.</p>
+          <button id="new-grid" class="ps-btn--link" type="button" hidden>Make a new grid instead</button>
+          <section id="word" class="word" aria-labelledby="word-name" hidden>
+            <div class="word__top">
+              <h2 id="word-name" aria-live="polite"></h2>
+              <button id="word-close" class="word__close" type="button" aria-label="Close">×</button>
+            </div>
+            <ul id="word-facts"></ul>
+            <div class="ps-row ps-row--start">
+              <button id="ban" type="button">Don't use this word</button>
+              <a id="look-up" target="_blank" rel="noopener">Look it up</a>
+            </div>
+          </section>
         </div>
       </div>
       <div class="ps-container app-foot">
+        <details id="banned" class="banned" hidden>
+          <summary id="banned-title"></summary>
+          <ul id="banned-list"></ul>
+          <p class="ps-hint">Tap one to use it again.</p>
+        </details>
         <section class="built-with" aria-labelledby="built-with">
           <h2 id="built-with">Built with</h2>
           <div class="plugs">
@@ -94,9 +113,10 @@
     <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/anna-gram@1/anna-gram.js"></script>
-    <script src="bananagrams.js?v=83a6f136"></script>
-    <script src="solver.js?v=f29343d1"></script>
-    <script src="peel.js?v=e8cced37"></script>
-    <script src="app.js?v=dfb5826d"></script>
+    <script src="https://bracketdash.github.io/hatchlings/speed.js"></script>
+    <script src="bananagrams.js?v=2b741ea0"></script>
+    <script src="solver.js?v=345af40d"></script>
+    <script src="peel.js?v=3ae724da"></script>
+    <script src="app.js?v=d2b3feb3"></script>
   </body>
 </html>

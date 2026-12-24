@@ -1,85 +1,122 @@
 /* Bananagrams Solver: only what's particular to this app.
    The frame, fields and buttons come from Playset (playset.css). */
 
-/* The board can grow wider than the column, so it scrolls sideways if it must. */
-.boardbox {
-  align-items: center;
-  display: flex;
-  justify-content: center;
-  margin-top: var(--ps-space-4);
-  overflow-x: auto;
-  padding: var(--ps-space-1) 0;
+/* ---------- the buttons ---------- */
+
+.main-row { flex-wrap: nowrap; }
+.main-row > button { white-space: nowrap; }
+#solve { flex: 1 1 auto; max-width: 220px; }
+#autoplay { align-items: center; display: inline-flex; gap: 6px; }
+#autoplay svg { fill: currentColor; height: 16px; width: 16px; }
+#autoplay[aria-pressed="false"] .stop, #autoplay[aria-pressed="true"] .go { display: none; }
+@media (max-width: 374px) {
+  .main-row { gap: 6px; }
+  .main-row > button { font-size: var(--ps-text-sm); padding-inline: 10px; }
 }
 
-.boardbox.is-solving {
-  min-height: calc(100vh - 360px);
+.option {
+  border: 1px solid var(--ps-line);
+  border-radius: 12px;
+  margin-top: var(--ps-space-3);
 }
+.option label { align-items: center; display: flex; justify-content: space-between; min-height: 44px; padding: 0 12px; }
 
-#board {
-  margin: auto;
-}
-
-#board > .row {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 4px;
-}
+/* ---------- the tiles ---------- */
 
 /* Placed letters look like the real wooden tiles. */
-#board > .row > .cell {
+.tile {
   align-items: center;
   background: var(--ps-wood);
   border: 1px solid var(--ps-wood-edge);
-  border-radius: var(--ps-radius-sm);
-  box-shadow: 0 2px 0 var(--ps-wood-edge);
+  border-radius: 14%;
+  box-shadow: 0 max(1px, calc(var(--cell) * 0.05)) 0 var(--ps-wood-edge);
   color: var(--ps-wood-ink);
   display: flex;
-  flex: none;
-  font-size: 22px;
+  font-size: calc(var(--cell) * 0.56);
   font-weight: 700;
-  height: 40px;
+  height: calc(var(--cell) * 0.92);
   justify-content: center;
+  line-height: 1;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
   text-transform: uppercase;
-  width: 40px;
+  width: calc(var(--cell) * 0.92);
 }
 
-#board > .row > .cell.empty {
-  background: transparent;
-  border: 1px dashed var(--ps-line);
-  box-shadow: none;
+.output { text-align: center; }
+.boardbox { container-type: inline-size; margin-top: var(--ps-space-3); }
+
+/* The whole grid stays in sight: its tiles shrink as it grows. */
+#board {
+  --rows: 0;
+  --cols: 0;
+  --cell: min(44px, 100cqw / max(var(--cols), 1), max(15px, (100svh - 170px) / max(var(--rows), 1)));
+  height: calc(var(--cell) * var(--rows));
+  margin: 0 auto;
+  position: relative;
+  width: calc(var(--cell) * var(--cols));
 }
+
+#board > .tile {
+  left: calc(var(--cell) * (var(--c) + 0.04));
+  position: absolute;
+  top: calc(var(--cell) * (var(--r) + 0.04));
+  transition: none;
+}
+#board > .tile:hover { background: color-mix(in srgb, var(--ps-wood) 82%, #fff); }
+#board > .tile:active { transform: none; }
+#board > .tile.is-moving { z-index: 1; }
 
 /* New to your grid since last time. */
-#board > .row > .cell.fresh {
-  outline: 3px solid var(--ps-accent);
-  outline-offset: -1px;
-}
-
-#output { text-align: center; }
-#new-grid { margin-top: var(--ps-space-2); }
+#board > .tile.fresh { outline: max(2px, calc(var(--cell) * 0.07)) solid var(--ps-accent); outline-offset: -1px; }
+#board > .tile.picked { background: var(--ps-accent); border-color: var(--ps-accent); color: var(--ps-accent-text); }
+#board > .tile:focus-visible { outline: 3px solid var(--ps-text); outline-offset: 1px; z-index: 2; }
 
 /* Letters left over in your hand. */
-#tray {
-  color: var(--ps-muted);
-  font-family: var(--ps-font-mono);
-  font-size: 22px;
-  letter-spacing: 6px;
-  text-align: center;
-  text-transform: uppercase;
+.tray {
+  --cell: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  margin: var(--ps-space-3) auto 0;
+  max-width: 400px;
 }
+.tray.is-kept { min-height: 34px; }
+.tray:empty:not(.is-kept) { display: none; }
 
-#tray:empty,
-#message:empty {
-  display: none;
-}
+#tip, #new-grid { margin-top: var(--ps-space-3); }
 
-#message {
-  margin-top: var(--ps-space-3);
+/* ---------- a word ---------- */
+
+.word {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line);
+  border-radius: 14px;
+  bottom: var(--ps-space-3);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.22);
+  margin: var(--ps-space-4) auto 0;
+  max-width: 460px;
+  padding: var(--ps-space-3) var(--ps-space-4) var(--ps-space-4);
+  position: sticky;
+  text-align: left;
+  z-index: 3;
 }
+.word__top { align-items: center; display: flex; justify-content: space-between; }
+.word h2 { letter-spacing: 1px; margin: 0; }
+.word__close { background: none; border: 0; box-shadow: none; font-size: 24px; margin-right: -10px; min-width: 44px; padding: 0; }
+.word ul { font-size: var(--ps-text-sm); list-style: none; margin: 0 0 var(--ps-space-3); padding: 0; }
+.word li + li { margin-top: 4px; }
+.word .ps-row { align-items: center; gap: var(--ps-space-4); }
+
+/* ---------- words not to use ---------- */
+
+.banned { color: var(--ps-muted); font-size: var(--ps-text-sm); margin: 0 auto var(--ps-space-5); max-width: 460px; text-align: center; }
+.banned summary { cursor: pointer; display: inline-block; padding: 10px; }
+.banned ul { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; list-style: none; margin: var(--ps-space-2) 0; padding: 0; }
 
 /* Larger screens: the board sits beside the tiles, with room to grow. */
 @media (min-width: 960px) {
   .ps-container.ps-panes { --ps-pane-2: 640px; }
-  .boardbox { margin-top: 0; }
-  .boardbox.is-solving { min-height: calc(100vh - 200px); }
 }
