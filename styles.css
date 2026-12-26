@@ -117,3 +117,10 @@
 @media (min-width: 960px) {
   .ps-container.ps-panes { --ps-pane-2: 640px; }
 }
+
+/* ---------- staying put ---------- */
+
+/* Two rows of loose tiles, so the grid doesn't move up when the last few go in. */
+@media (min-width: 960px) {
+  .tray.is-kept { align-content: flex-start; min-height: 71px; }
+}
